@@ -116,6 +116,8 @@ class DaylineWidgetProvider : AppWidgetProvider() {
                 setInt(R.id.widget_dayline_winter_snowflakes, "setColorFilter", palette.secondary)
                 setViewVisibility(R.id.widget_dayline_christmas_tree, if (settings.daylineWidgetShowThemeGraphics && !customThemeActive && settings.theme == ThemePreference.Christmas) View.VISIBLE else View.GONE)
                 setInt(R.id.widget_dayline_christmas_tree, "setColorFilter", palette.secondary)
+                setViewVisibility(R.id.widget_dayline_new_year_fireworks, if (settings.daylineWidgetShowThemeGraphics && !customThemeActive && settings.theme == ThemePreference.NewYear) View.VISIBLE else View.GONE)
+                setInt(R.id.widget_dayline_new_year_fireworks, "setColorFilter", palette.secondary)
                 setInt(
                     R.id.widget_dayline_background,
                     "setImageAlpha",

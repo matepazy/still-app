@@ -106,6 +106,8 @@ class ScreenTimeWidgetProvider : AppWidgetProvider() {
                 setInt(R.id.widget_winter_snowflakes, "setColorFilter", palette.secondary)
                 setViewVisibility(R.id.widget_christmas_tree, if (settings.widgetShowThemeGraphics && !customThemeActive && settings.theme == ThemePreference.Christmas) View.VISIBLE else View.GONE)
                 setInt(R.id.widget_christmas_tree, "setColorFilter", palette.secondary)
+                setViewVisibility(R.id.widget_new_year_fireworks, if (settings.widgetShowThemeGraphics && !customThemeActive && settings.theme == ThemePreference.NewYear) View.VISIBLE else View.GONE)
+                setInt(R.id.widget_new_year_fireworks, "setColorFilter", palette.secondary)
                 setInt(
                     R.id.widget_background,
                     "setImageAlpha",

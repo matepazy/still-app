@@ -5,6 +5,7 @@
     <color name="halloween_icon_background">#15111C</color>
     <color name="winter_icon_background">#1E3A55</color>
     <color name="christmas_icon_background">#12291D</color>
+    <color name="new_year_icon_background">#0C0E1C</color>
     <color name="widget_background">#F1F5F1</color>
     <color name="widget_primary">#172019</color>
     <color name="widget_secondary">#526057</color>

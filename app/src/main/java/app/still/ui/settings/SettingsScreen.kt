@@ -1222,6 +1222,7 @@ private val ThemePreference.displayName: String
         ThemePreference.Halloween -> "Halloween"
         ThemePreference.Winter -> "Winter"
         ThemePreference.Christmas -> "Christmas"
+        ThemePreference.NewYear -> "New Year"
     }
 
 private val WidgetLabel.displayName: String
@@ -1304,6 +1305,7 @@ private fun WidgetPreview(settings: UserSettings, duration: Duration) {
             ThemePreference.Halloween -> R.drawable.ic_widget_halloween_moon
             ThemePreference.Winter -> R.drawable.ic_widget_winter_snowflakes
             ThemePreference.Christmas -> R.drawable.ic_widget_christmas_tree
+            ThemePreference.NewYear -> R.drawable.ic_widget_new_year_fireworks
             else -> null
         } else null,
         backgroundOpacityPercent = settings.widgetBackgroundOpacityPercent,
@@ -1347,6 +1349,7 @@ private fun DaylineWidgetPreview(settings: UserSettings, day: DailyUsage) {
             ThemePreference.Halloween -> R.drawable.ic_widget_halloween_bats
             ThemePreference.Winter -> R.drawable.ic_widget_winter_snowflakes
             ThemePreference.Christmas -> R.drawable.ic_widget_christmas_tree
+            ThemePreference.NewYear -> R.drawable.ic_widget_new_year_fireworks
             else -> null
         } else null,
         backgroundOpacityPercent = settings.daylineWidgetBackgroundOpacityPercent,

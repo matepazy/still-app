@@ -51,6 +51,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.clipPath
@@ -235,14 +236,27 @@ private fun ThemeSettingsContent(
     }
 }
 
-private val SpecialThemes = listOf(ThemePreference.Christmas, ThemePreference.Winter, ThemePreference.Halloween, ThemePreference.Fall)
+private val SpecialThemes = listOf(ThemePreference.NewYear, ThemePreference.Christmas, ThemePreference.Winter, ThemePreference.Halloween, ThemePreference.Fall)
 
-/** Selected first, then everything in season, then only the next edition to open. */
+/**
+ * Selected first, then everything in season with the most recently opened first (so New Year
+ * leads Christmas, which leads Winter), then only the next edition to open.
+ */
 private fun specialThemeOrder(selected: ThemePreference, date: LocalDate = LocalDate.now()): List<ThemePreference> {
     val (open, closed) = SpecialThemes.partition { SeasonalThemeAvailability.selectable(it, date) }
     val next = closed.filter { it != selected }.minByOrNull { daysUntilOpening(it, date) }
-    return (open + closed.filter { it == selected || it == next })
+    return (open.sortedBy { daysSinceOpening(it, date) } + closed.filter { it == selected || it == next })
         .sortedWith(compareByDescending<ThemePreference> { it == selected }.thenByDescending { it in open })
+}
+
+/** Off season the card previews the next celebration, so its year is the coming one. */
+private fun nextNewYearDate(today: LocalDate = LocalDate.now()): LocalDate =
+    if (SeasonalThemeAvailability.available(ThemePreference.NewYear, today)) today else LocalDate.of(today.year, 12, 31)
+
+private fun daysSinceOpening(theme: ThemePreference, date: LocalDate): Long {
+    val start = SeasonalThemeAvailability.window(theme)?.start ?: return 0
+    val thisYear = start.atYear(date.year)
+    return ChronoUnit.DAYS.between(if (thisYear.isAfter(date)) start.atYear(date.year - 1) else thisYear, date)
 }
 
 private fun daysUntilOpening(theme: ThemePreference, date: LocalDate): Long {
@@ -272,6 +286,20 @@ private fun specialThemeInfo(theme: ThemePreference): SpecialThemeInfo = when (t
             "Moonlit Today scene with a gentle glow",
             "Halloween wordmark, mark, and launcher icon",
             "Moon and bat artwork on Screen time and Dayline widgets",
+        ),
+    )
+    ThemePreference.NewYear -> SpecialThemeInfo(
+        name = "New Year",
+        dates = "December 28 – January 10",
+        opening = "Coming on Dec 28",
+        badgeContainer = Color(0xFF1B1F35),
+        badgeContent = Color(0xFFF2D18B),
+        features = listOf(
+            "Midnight blue with sparkler pink and champagne gold throughout the app",
+            "Fireworks over ${SeasonalThemeAvailability.celebratedYear(nextNewYearDate())} on Today",
+            "New Year wordmark and launcher icon",
+            "Firework artwork on Screen time and Dayline widgets",
+            "Continues as Winter from January 11 to the end of February",
         ),
     )
     ThemePreference.Christmas -> SpecialThemeInfo(
@@ -417,6 +445,32 @@ private fun SpecialThemePreview(
             )
             Image(
                 painter = painterResource(R.drawable.ic_still_wordmark_halloween),
+                contentDescription = null,
+                modifier = Modifier.align(Alignment.CenterStart).padding(start = StillSpacing.large)
+                    .width(100.dp).height(50.dp),
+            )
+        }
+        return
+    }
+    if (theme == ThemePreference.NewYear) {
+        Box(modifier.clip(shape).background(Brush.verticalGradient(listOf(Color(0xFF070A18), Color(0xFF1A1C40))))) {
+            Image(
+                painter = painterResource(R.drawable.ic_widget_new_year_fireworks),
+                contentDescription = null,
+                colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(Color(0xFFFFA8C5)),
+                modifier = Modifier.align(Alignment.TopEnd).padding(end = 152.dp, top = 4.dp).size(58.dp),
+            )
+            Image(
+                painter = painterResource(R.drawable.ic_widget_new_year_fireworks),
+                contentDescription = null,
+                colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(Color(0xFF8FDDF0)),
+                modifier = Modifier.align(Alignment.TopEnd).padding(end = 200.dp, top = 40.dp).size(32.dp),
+            )
+            Box(Modifier.align(Alignment.BottomEnd).padding(end = StillSpacing.large, bottom = StillSpacing.xSmall)) {
+                app.still.ui.today.CelebrationYear(SeasonalThemeAvailability.celebratedYear(nextNewYearDate()))
+            }
+            Image(
+                painter = painterResource(R.drawable.ic_still_wordmark_new_year),
                 contentDescription = null,
                 modifier = Modifier.align(Alignment.CenterStart).padding(start = StillSpacing.large)
                     .width(100.dp).height(50.dp),
@@ -646,6 +700,7 @@ private fun ThemeCard(
         ThemePreference.Halloween -> "Halloween"
         ThemePreference.Winter -> "Winter"
         ThemePreference.Christmas -> "Christmas"
+        ThemePreference.NewYear -> "New Year"
     }
     val border = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
     val textColor = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
@@ -702,7 +757,7 @@ private fun ThemePreview(
         ThemePreference.LightBlue, ThemePreference.Sage, ThemePreference.Sand,
         ThemePreference.Midnight, ThemePreference.Lavender, ThemePreference.Rose, ThemePreference.Peach,
         ThemePreference.Mint, ThemePreference.Amber, ThemePreference.Plum,
-        ThemePreference.Fall, ThemePreference.Halloween, ThemePreference.Winter, ThemePreference.Christmas -> simple!!.primaryContainer
+        ThemePreference.Fall, ThemePreference.Halloween, ThemePreference.Winter, ThemePreference.Christmas, ThemePreference.NewYear -> simple!!.primaryContainer
     }
     val ink = when (option) {
         ThemePreference.System, ThemePreference.Light -> light.onSurface
@@ -712,7 +767,7 @@ private fun ThemePreview(
         ThemePreference.LightBlue, ThemePreference.Sage, ThemePreference.Sand,
         ThemePreference.Midnight, ThemePreference.Lavender, ThemePreference.Rose, ThemePreference.Peach,
         ThemePreference.Mint, ThemePreference.Amber, ThemePreference.Plum,
-        ThemePreference.Fall, ThemePreference.Halloween, ThemePreference.Winter, ThemePreference.Christmas -> simple!!.onPrimaryContainer
+        ThemePreference.Fall, ThemePreference.Halloween, ThemePreference.Winter, ThemePreference.Christmas, ThemePreference.NewYear -> simple!!.onPrimaryContainer
     }
     Canvas(modifier) {
         val corner = CornerRadius(12.dp.toPx())

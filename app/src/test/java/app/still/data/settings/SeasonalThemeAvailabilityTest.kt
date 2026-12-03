@@ -82,4 +82,25 @@ class SeasonalThemeAvailabilityTest {
         assertEquals(if (preview) ThemePreference.Christmas else ThemePreference.Winter, active(12, 1))
         assertEquals(ThemePreference.Christmas, active(12, 18))
     }
+
+    @Test fun newYearWindowWrapsAcrossNewYear() {
+        assertFalse(available(ThemePreference.NewYear, 2026, 12, 27))
+        assertTrue(available(ThemePreference.NewYear, 2026, 12, 28))
+        assertTrue(available(ThemePreference.NewYear, 2027, 1, 1))
+        assertTrue(available(ThemePreference.NewYear, 2027, 1, 10))
+        assertFalse(available(ThemePreference.NewYear, 2027, 1, 11))
+    }
+
+    @Test fun newYearFallsBackToWinter() {
+        val preview = BuildConfig.SEASONAL_PREVIEW
+        assertEquals(if (preview) ThemePreference.NewYear else ThemePreference.Winter,
+            SeasonalThemeAvailability.activeTheme(ThemePreference.NewYear, LocalDate.of(2027, 1, 11)))
+        assertEquals(if (preview) ThemePreference.NewYear else ThemePreference.System,
+            SeasonalThemeAvailability.activeTheme(ThemePreference.NewYear, LocalDate.of(2027, 3, 1)))
+    }
+
+    @Test fun celebratedYearIsTheComingYearInDecember() {
+        assertEquals(2027, SeasonalThemeAvailability.celebratedYear(LocalDate.of(2026, 12, 28)))
+        assertEquals(2027, SeasonalThemeAvailability.celebratedYear(LocalDate.of(2027, 1, 10)))
+    }
 }

@@ -68,6 +68,7 @@ fun StillWordmark(
         LocalThemePreference.current == ThemePreference.Fall -> R.drawable.ic_still_wordmark_fall
         LocalThemePreference.current == ThemePreference.Winter -> R.drawable.ic_still_wordmark_winter
         LocalThemePreference.current == ThemePreference.Christmas -> R.drawable.ic_still_wordmark_christmas
+        LocalThemePreference.current == ThemePreference.NewYear -> R.drawable.ic_still_wordmark_new_year
         MaterialTheme.colorScheme.background.luminance() > 0.5f -> R.drawable.ic_still_wordmark
         else -> R.drawable.ic_still_wordmark_inverse
     }

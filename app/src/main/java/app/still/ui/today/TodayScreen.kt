@@ -98,6 +98,8 @@ fun TodayScreen(
             WinterTodayHeader(date, today.total.compactDuration())
         } else if (LocalThemePreference.current == ThemePreference.Christmas) {
             ChristmasTodayHeader(date, today.total.compactDuration())
+        } else if (LocalThemePreference.current == ThemePreference.NewYear) {
+            NewYearTodayHeader(date, today.total.compactDuration(), today.date)
         } else {
             Text(
                 "Today · $date",
