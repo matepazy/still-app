@@ -16,17 +16,31 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import kotlin.math.sin
 
-internal fun Modifier.fallingLeaves(lifecycle: Lifecycle, reduceMotion: Boolean = false): Modifier =
-    then(FallingLeavesElement(lifecycle, reduceMotion))
+/** What drifts down a seasonal Today header. [cycleSeconds] is one full pass of the slowest layer. */
+internal enum class Precipitation(val cycleSeconds: Double) { Leaves(14.0), Snow(26.0) }
 
-private data class FallingLeavesElement(val lifecycle: Lifecycle, val reduceMotion: Boolean) : ModifierNodeElement<FallingLeavesNode>() {
-    override fun create() = FallingLeavesNode(lifecycle, reduceMotion)
-    override fun update(node: FallingLeavesNode) = node.update(lifecycle, reduceMotion)
-    override fun InspectorInfo.inspectableProperties() { name = "fallingLeaves" }
+internal fun Modifier.fallingLeaves(lifecycle: Lifecycle, reduceMotion: Boolean = false): Modifier =
+    precipitation(Precipitation.Leaves, lifecycle, reduceMotion)
+
+internal fun Modifier.fallingSnow(lifecycle: Lifecycle, reduceMotion: Boolean = false): Modifier =
+    precipitation(Precipitation.Snow, lifecycle, reduceMotion)
+
+private fun Modifier.precipitation(kind: Precipitation, lifecycle: Lifecycle, reduceMotion: Boolean): Modifier =
+    then(FallingLeavesElement(kind, lifecycle, reduceMotion))
+
+private data class FallingLeavesElement(val kind: Precipitation, val lifecycle: Lifecycle, val reduceMotion: Boolean) :
+    ModifierNodeElement<FallingLeavesNode>() {
+    override fun create() = FallingLeavesNode(kind, lifecycle, reduceMotion)
+    override fun update(node: FallingLeavesNode) = node.update(kind, lifecycle, reduceMotion)
+    override fun InspectorInfo.inspectableProperties() { name = "precipitation" }
 }
 
 /** Repaints its own layer without snapshot writes or continuous recomposer frame requests. */
-private class FallingLeavesNode(private var lifecycle: Lifecycle, private var reduceMotion: Boolean) : Modifier.Node(), DrawModifierNode,
+private class FallingLeavesNode(
+    private var kind: Precipitation,
+    private var lifecycle: Lifecycle,
+    private var reduceMotion: Boolean,
+) : Modifier.Node(), DrawModifierNode,
     Choreographer.FrameCallback {
     private val choreographer = Choreographer.getInstance()
     private var running = false
@@ -38,6 +52,8 @@ private class FallingLeavesNode(private var lifecycle: Lifecycle, private var re
         Color(0xFFE8A15C).copy(alpha = .38f),
         Color(0xFFFFD899).copy(alpha = .38f),
     )
+    private val nearSnow = Color.White.copy(alpha = .78f)
+    private val farSnow = Color(0xFFDDEBF6).copy(alpha = .42f)
     private val veinColor = Color(0xFFFFE1AA).copy(alpha = .32f)
     private val leaf = Path().apply {
         moveTo(10f, 1f)
@@ -57,7 +73,11 @@ private class FallingLeavesNode(private var lifecycle: Lifecycle, private var re
         lifecycle.removeObserver(observer)
     }
 
-    fun update(value: Lifecycle, motionReduced: Boolean) {
+    fun update(precipitation: Precipitation, value: Lifecycle, motionReduced: Boolean) {
+        if (kind != precipitation) {
+            kind = precipitation
+            invalidateDraw()
+        }
         if (lifecycle === value && reduceMotion == motionReduced) return
         stop()
         if (isAttached) lifecycle.removeObserver(observer)
@@ -90,7 +110,7 @@ private class FallingLeavesNode(private var lifecycle: Lifecycle, private var re
         // Keep ambient drift independent of the system animator duration scale.
         // Reset the timestamp on pause so resuming never fast-forwards the leaves.
         if (lastFrameNanos != 0L) {
-            progress = (progress + (frameTimeNanos - lastFrameNanos) / 14_000_000_000.0) % 1.0
+            progress = (progress + (frameTimeNanos - lastFrameNanos) / (kind.cycleSeconds * 1_000_000_000.0)) % 1.0
             invalidateDraw()
         }
         lastFrameNanos = frameTimeNanos
@@ -99,6 +119,33 @@ private class FallingLeavesNode(private var lifecycle: Lifecycle, private var re
 
     override fun ContentDrawScope.draw() {
         drawContent()
+        when (kind) {
+            Precipitation.Leaves -> drawLeaves()
+            Precipitation.Snow -> drawSnow()
+        }
+    }
+
+    /**
+     * Two depths: small faint far flakes on the full cycle and larger near flakes at exactly twice
+     * the speed, so both layers wrap seamlessly when progress does.
+     */
+    private fun ContentDrawScope.drawSnow() {
+        repeat(SNOWFLAKES) { index ->
+            val near = index % 3 == 0
+            val laps = if (near) 2f else 1f
+            val phase = (progress.toFloat() * laps + index * .137f) % 1f
+            val sway = (if (near) 9 else 5).dp.toPx()
+            val x = size.width * ((index * .381f + .04f) % 1f) + sin(phase * 6.28f * laps + index) * sway
+            val y = -6.dp.toPx() + phase * (size.height + 12.dp.toPx())
+            drawCircle(
+                if (near) nearSnow else farSnow,
+                radius = (if (near) 2.2f else 1.3f).dp.toPx(),
+                center = Offset(x, y),
+            )
+        }
+    }
+
+    private fun ContentDrawScope.drawLeaves() {
         repeat(6) { index ->
             val phase = (progress.toFloat() + index * .173f) % 1f
             val x = size.width * (.12f + (index * .227f) % .80f) +
@@ -116,3 +163,5 @@ private class FallingLeavesNode(private var lifecycle: Lifecycle, private var re
         }
     }
 }
+
+private const val SNOWFLAKES = 21

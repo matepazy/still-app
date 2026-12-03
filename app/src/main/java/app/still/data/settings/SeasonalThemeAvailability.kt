@@ -4,16 +4,33 @@ import app.still.BuildConfig
 import java.time.LocalDate
 import java.time.MonthDay
 
-/** The Halloween edition is shown from October 15 through November 15, inclusive. */
-object SeasonalThemeAvailability {
-    fun halloweenAvailable(date: LocalDate = LocalDate.now()): Boolean {
+/** An inclusive yearly window. A start after its end wraps across New Year. */
+data class SeasonalWindow(val start: MonthDay, val end: MonthDay) {
+    fun contains(date: LocalDate): Boolean {
         val day = MonthDay.from(date)
-        return day >= MonthDay.of(10, 15) && day <= MonthDay.of(11, 15)
+        return if (start <= end) day >= start && day <= end else day >= start || day <= end
     }
+}
 
-    fun halloweenSelectable(date: LocalDate = LocalDate.now()): Boolean =
-        BuildConfig.HALLOWEEN_PREVIEW || halloweenAvailable(date)
+/**
+ * Date-gated editions. A saved edition stays saved outside its window: the active theme falls back
+ * at read time, so the edition returns by itself the next season.
+ */
+object SeasonalThemeAvailability {
+    private val windows = mapOf(
+        ThemePreference.Halloween to SeasonalWindow(MonthDay.of(10, 15), MonthDay.of(11, 15)),
+        // February 29 is a valid MonthDay, so this ends on the last day of February every year.
+        ThemePreference.Winter to SeasonalWindow(MonthDay.of(12, 1), MonthDay.of(2, 29)),
+    )
+
+    fun window(theme: ThemePreference): SeasonalWindow? = windows[theme]
+
+    fun available(theme: ThemePreference, date: LocalDate = LocalDate.now()): Boolean =
+        window(theme)?.contains(date) ?: true
+
+    fun selectable(theme: ThemePreference, date: LocalDate = LocalDate.now()): Boolean =
+        BuildConfig.SEASONAL_PREVIEW || available(theme, date)
 
     fun activeTheme(theme: ThemePreference, date: LocalDate = LocalDate.now()): ThemePreference =
-        if (theme == ThemePreference.Halloween && !halloweenSelectable(date)) ThemePreference.System else theme
+        if (selectable(theme, date)) theme else ThemePreference.System
 }

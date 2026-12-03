@@ -112,6 +112,8 @@ class DaylineWidgetProvider : AppWidgetProvider() {
                 setInt(R.id.widget_dayline_fall_leaves, "setColorFilter", palette.secondary)
                 setViewVisibility(R.id.widget_dayline_halloween_bats, if (settings.daylineWidgetShowThemeGraphics && !customThemeActive && settings.theme == ThemePreference.Halloween) View.VISIBLE else View.GONE)
                 setInt(R.id.widget_dayline_halloween_bats, "setColorFilter", palette.secondary)
+                setViewVisibility(R.id.widget_dayline_winter_snowflakes, if (settings.daylineWidgetShowThemeGraphics && !customThemeActive && settings.theme == ThemePreference.Winter) View.VISIBLE else View.GONE)
+                setInt(R.id.widget_dayline_winter_snowflakes, "setColorFilter", palette.secondary)
                 setInt(
                     R.id.widget_dayline_background,
                     "setImageAlpha",

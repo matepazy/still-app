@@ -209,6 +209,36 @@ internal fun simpleThemeColors(preference: ThemePreference): ColorScheme? = when
         outline = Color(0xFF998A9C),
         outlineVariant = Color(0xFF4C4052),
     )
+    // Snowlight: pale overcast surfaces with ink-blue actions and a dusk-lilac accent.
+    ThemePreference.Winter -> StillLightColors.copy(
+        primary = Color(0xFF2F5D7C),
+        onPrimary = Color.White,
+        primaryContainer = Color(0xFFCFE4F2),
+        onPrimaryContainer = Color(0xFF0F2F45),
+        inversePrimary = Color(0xFF9CC8E6),
+        secondary = Color(0xFF5B6B78),
+        onSecondary = Color.White,
+        secondaryContainer = Color(0xFFDCE5EC),
+        onSecondaryContainer = Color(0xFF26323B),
+        tertiary = Color(0xFF7A5C8A),
+        onTertiary = Color.White,
+        tertiaryContainer = Color(0xFFEBDDF2),
+        onTertiaryContainer = Color(0xFF3A2547),
+        surfaceTint = Color(0xFF2F5D7C),
+        background = Color(0xFFF5F8FB),
+        onBackground = Color(0xFF18222B),
+        surface = Color(0xFFF5F8FB),
+        onSurface = Color(0xFF18222B),
+        surfaceVariant = Color(0xFFE6EDF3),
+        surfaceContainerLowest = Color(0xFFFFFFFF),
+        surfaceContainerLow = Color(0xFFEDF2F7),
+        surfaceContainer = Color(0xFFE6EDF3),
+        surfaceContainerHigh = Color(0xFFDDE6EE),
+        surfaceContainerHighest = Color(0xFFD3DEE8),
+        onSurfaceVariant = Color(0xFF4E5B66),
+        outline = Color(0xFF75838F),
+        outlineVariant = Color(0xFFCBD6E0),
+    )
     ThemePreference.Fall -> StillLightColors.copy(
         primary = Color(0xFF98471F),
         onPrimary = Color.White,
@@ -546,7 +576,7 @@ fun StillTheme(
         ThemePreference.Dark, ThemePreference.Black, ThemePreference.Midnight, ThemePreference.Plum, ThemePreference.Halloween -> true
         ThemePreference.White, ThemePreference.LightBlue, ThemePreference.Sage, ThemePreference.Sand,
         ThemePreference.Lavender, ThemePreference.Rose, ThemePreference.Peach,
-        ThemePreference.Mint, ThemePreference.Amber, ThemePreference.Fall -> false
+        ThemePreference.Mint, ThemePreference.Amber, ThemePreference.Fall, ThemePreference.Winter -> false
     }
     val context = LocalContext.current
     val colors = communityStyle?.colors ?: appColorScheme(context, themePreference)

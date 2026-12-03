@@ -63,14 +63,12 @@ fun StillWordmark(
     modifier: Modifier = Modifier,
     markSize: Dp = 28.dp,
 ) {
-    val wordmarkResource = if (LocalThemePreference.current == ThemePreference.Halloween) {
-        R.drawable.ic_still_wordmark_halloween
-    } else if (LocalThemePreference.current == ThemePreference.Fall) {
-        R.drawable.ic_still_wordmark_fall
-    } else if (MaterialTheme.colorScheme.background.luminance() > 0.5f) {
-        R.drawable.ic_still_wordmark
-    } else {
-        R.drawable.ic_still_wordmark_inverse
+    val wordmarkResource = when {
+        LocalThemePreference.current == ThemePreference.Halloween -> R.drawable.ic_still_wordmark_halloween
+        LocalThemePreference.current == ThemePreference.Fall -> R.drawable.ic_still_wordmark_fall
+        LocalThemePreference.current == ThemePreference.Winter -> R.drawable.ic_still_wordmark_winter
+        MaterialTheme.colorScheme.background.luminance() > 0.5f -> R.drawable.ic_still_wordmark
+        else -> R.drawable.ic_still_wordmark_inverse
     }
     Image(
         painter = painterResource(wordmarkResource),

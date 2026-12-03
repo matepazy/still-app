@@ -11,9 +11,10 @@ val signingProperties = Properties().apply {
         signingPropertiesFile.inputStream().use(::load)
     }
 }
-val halloweenPreview = providers.gradleProperty("halloweenPreview")
-    .map(String::toBoolean)
-    .getOrElse(false)
+// -PseasonalPreview=true unlocks every date-gated edition; -PhalloweenPreview=true is kept as an alias.
+val seasonalPreview = listOf("seasonalPreview", "halloweenPreview").any { name ->
+    providers.gradleProperty(name).map(String::toBoolean).getOrElse(false)
+}
 
 val themePreview = providers.gradleProperty("themePreview").map(String::toBoolean).getOrElse(false)
 
@@ -29,7 +30,7 @@ android {
         versionName = "1.6.0"
         testInstrumentationRunner = providers.gradleProperty("stillTestRunner")
             .getOrElse("androidx.test.runner.AndroidJUnitRunner")
-        buildConfigField("boolean", "HALLOWEEN_PREVIEW", "false")
+        buildConfigField("boolean", "SEASONAL_PREVIEW", "false")
     }
 
     signingConfigs {
@@ -47,9 +48,9 @@ android {
     buildTypes {
         getByName("debug") {
             if (themePreview) applicationIdSuffix = ".themepreview"
-            if (halloweenPreview) {
-                applicationIdSuffix = ".halloweenpreview"
-                buildConfigField("boolean", "HALLOWEEN_PREVIEW", "true")
+            if (seasonalPreview) {
+                applicationIdSuffix = ".seasonalpreview"
+                buildConfigField("boolean", "SEASONAL_PREVIEW", "true")
             }
         }
         getByName("release") {

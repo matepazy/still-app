@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="56dp" android:height="28dp"
+    android:viewportWidth="220" android:viewportHeight="108">
+    <path android:fillColor="@android:color/transparent" android:strokeColor="#1E3A55"
+        android:strokeWidth="12" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M65,28 L31,28 C19,28 12,35 12,45 C12,55 19,60 31,60 L46,60 C58,60 65,67 65,78 C65,90 56,96 42,96 L11,96" />
+    <path android:fillColor="@android:color/transparent" android:strokeColor="#1E3A55"
+        android:strokeWidth="12" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M92,20 L92,82 C92,91 97,96 106,96 M80,49 L109,49 M128,49 L128,96 M154,20 L154,82 C154,91 159,96 168,96 M187,20 L187,82 C187,91 192,96 201,96" />
+    <!-- The usual dot becomes a small snowflake. -->
+    <path android:fillColor="@android:color/transparent" android:strokeColor="#4F86AE"
+        android:strokeWidth="3.2" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M128.00,18.00 L128.00,5.00 M128.00,10.46 L130.96,7.18 M128.00,10.46 L125.04,7.18 M128.00,18.00 L116.74,11.50 M121.47,14.23 L120.10,10.03 M121.47,14.23 L117.15,15.15 M128.00,18.00 L116.74,24.50 M121.47,21.77 L117.15,20.85 M121.47,21.77 L120.10,25.97 M128.00,18.00 L128.00,31.00 M128.00,25.54 L125.04,28.82 M128.00,25.54 L130.96,28.82 M128.00,18.00 L139.26,24.50 M134.53,21.77 L135.90,25.97 M134.53,21.77 L138.85,20.85 M128.00,18.00 L139.26,11.50 M134.53,14.23 L138.85,15.15 M134.53,14.23 L135.90,10.03" />
+</vector>

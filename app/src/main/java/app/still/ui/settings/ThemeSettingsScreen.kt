@@ -65,6 +65,8 @@ import app.still.ui.components.StillBottomSheet
 import app.still.R
 import app.still.data.settings.ThemePreference
 import app.still.data.settings.SeasonalThemeAvailability
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 import app.still.ui.components.StillIcons
 import app.still.ui.theme.StillDarkColors
 import app.still.ui.theme.StillLightColors
@@ -116,8 +118,7 @@ private fun ThemeSettingsContent(
     )
     val orderedSimpleThemes = simpleThemes.promotedFirst(promotedSimpleTheme)
     var showAllSimpleThemes by remember { mutableStateOf(false) }
-    var showFallInfo by remember { mutableStateOf(false) }
-    var showHalloweenInfo by remember { mutableStateOf(false) }
+    var infoTheme by remember { mutableStateOf<ThemePreference?>(null) }
     val simpleThemesScrollState = rememberScrollState()
     var scrollToFrontRequest by remember { mutableIntStateOf(0) }
     LaunchedEffect(promotedSimpleTheme, scrollToFrontRequest) {
@@ -199,22 +200,16 @@ private fun ThemeSettingsContent(
                 bottom = StillSpacing.medium,
             ),
         )
-        val halloweenSelectable = SeasonalThemeAvailability.halloweenSelectable()
-        val specialThemes = listOf(ThemePreference.Halloween, ThemePreference.Fall)
-            .sortedWith(compareByDescending<ThemePreference> { it == selectedTheme }
-                .thenByDescending { it == ThemePreference.Fall || halloweenSelectable })
+        val specialThemes = specialThemeOrder(selectedTheme)
         Column(Modifier.fillMaxWidth().padding(horizontal = StillSpacing.large).selectableGroup(),
             verticalArrangement = Arrangement.spacedBy(StillSpacing.medium)) {
             specialThemes.forEach { theme ->
                 SpecialThemeCard(
                     theme = theme,
                     selected = selectedTheme == theme && communityState.activeId == null,
-                    enabled = theme == ThemePreference.Fall || halloweenSelectable,
+                    enabled = SeasonalThemeAvailability.selectable(theme),
                     onClick = { selectBuiltIn(theme) },
-                    onInfoClick = {
-                        if (theme == ThemePreference.Halloween) showHalloweenInfo = true
-                        else showFallInfo = true
-                    },
+                    onInfoClick = { infoTheme = theme },
                 )
             }
         }
@@ -235,12 +230,76 @@ private fun ThemeSettingsContent(
             },
         )
     }
-    if (showFallInfo) {
-        SpecialThemeInfoSheet(ThemePreference.Fall, onDismiss = { showFallInfo = false })
+    infoTheme?.let { theme ->
+        SpecialThemeInfoSheet(theme, onDismiss = { infoTheme = null })
     }
-    if (showHalloweenInfo) {
-        SpecialThemeInfoSheet(ThemePreference.Halloween, onDismiss = { showHalloweenInfo = false })
-    }
+}
+
+private val SpecialThemes = listOf(ThemePreference.Winter, ThemePreference.Halloween, ThemePreference.Fall)
+
+/** Selected first, then everything in season, then only the next edition to open. */
+private fun specialThemeOrder(selected: ThemePreference, date: LocalDate = LocalDate.now()): List<ThemePreference> {
+    val (open, closed) = SpecialThemes.partition { SeasonalThemeAvailability.selectable(it, date) }
+    val next = closed.filter { it != selected }.minByOrNull { daysUntilOpening(it, date) }
+    return (open + closed.filter { it == selected || it == next })
+        .sortedWith(compareByDescending<ThemePreference> { it == selected }.thenByDescending { it in open })
+}
+
+private fun daysUntilOpening(theme: ThemePreference, date: LocalDate): Long {
+    val start = SeasonalThemeAvailability.window(theme)?.start ?: return 0
+    val thisYear = start.atYear(date.year)
+    return ChronoUnit.DAYS.between(date, if (thisYear.isBefore(date)) start.atYear(date.year + 1) else thisYear)
+}
+
+private data class SpecialThemeInfo(
+    val name: String,
+    val dates: String,
+    val opening: String,
+    val badgeContainer: Color,
+    val badgeContent: Color,
+    val features: List<String>,
+)
+
+private fun specialThemeInfo(theme: ThemePreference): SpecialThemeInfo = when (theme) {
+    ThemePreference.Halloween -> SpecialThemeInfo(
+        name = "Halloween",
+        dates = "October 15 – November 15",
+        opening = "Coming on Oct 15",
+        badgeContainer = Color(0xFF513751),
+        badgeContent = Color(0xFFFFE2B8),
+        features = listOf(
+            "Midnight plum, candlelight orange, and moonlit lavender throughout the app",
+            "Moonlit Today scene with a gentle glow",
+            "Halloween wordmark, mark, and launcher icon",
+            "Moon and bat artwork on Screen time and Dayline widgets",
+        ),
+    )
+    ThemePreference.Winter -> SpecialThemeInfo(
+        name = "Winter",
+        dates = "December 1 – end of February",
+        opening = "Coming on Dec 1",
+        badgeContainer = Color(0xFF1E3A55),
+        badgeContent = Color(0xFFE4F0F8),
+        features = listOf(
+            "Snowlight blues and dusk lilac throughout the app",
+            "Slow snowfall over a winter dusk on Today",
+            "Winter wordmark and launcher icon",
+            "Snowflake artwork on Screen time and Dayline widgets",
+        ),
+    )
+    else -> SpecialThemeInfo(
+        name = "Fall",
+        dates = "September 1 – November 30",
+        opening = "",
+        badgeContainer = Color.Unspecified,
+        badgeContent = Color.Unspecified,
+        features = listOf(
+            "Warm autumn colors throughout the app",
+            "Falling leaves on Today",
+            "Fall wordmark and app icon",
+            "Autumn sprig on Screen time and Dayline widgets",
+        ),
+    )
 }
 
 private fun List<ThemePreference>.promotedFirst(promotedTheme: ThemePreference?): List<ThemePreference> =
@@ -248,6 +307,7 @@ private fun List<ThemePreference>.promotedFirst(promotedTheme: ThemePreference?)
 
 @Composable
 private fun SpecialThemeCard(theme: ThemePreference, selected: Boolean, enabled: Boolean = true, onClick: () -> Unit, onInfoClick: () -> Unit) {
+    val info = specialThemeInfo(theme)
     val shape = RoundedCornerShape(16.dp)
     val inset = if (selected) 2.dp else 3.dp
     val innerRadius = 16.dp - inset
@@ -271,20 +331,19 @@ private fun SpecialThemeCard(theme: ThemePreference, selected: Boolean, enabled:
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
-                Text(if (theme == ThemePreference.Halloween) "Halloween" else "Fall",
+                Text(info.name,
                     style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-                if (theme == ThemePreference.Halloween && !enabled) {
+                if (!enabled) {
                     Text(
-                        "Coming on Oct 15",
+                        info.opening,
                         style = MaterialTheme.typography.labelSmall,
-                        color = Color(0xFFFFE2B8),
+                        color = info.badgeContent,
                         modifier = Modifier.padding(top = StillSpacing.xSmall)
-                            .background(Color(0xFF513751), RoundedCornerShape(8.dp))
+                            .background(info.badgeContainer, RoundedCornerShape(8.dp))
                             .padding(horizontal = StillSpacing.small, vertical = StillSpacing.xSmall),
                     )
-                }
-                if (theme != ThemePreference.Halloween || enabled) {
-                    Text(if (theme == ThemePreference.Halloween) "October 15 – November 15" else "September 1 – November 30",
+                } else {
+                    Text(info.dates,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -299,7 +358,7 @@ private fun SpecialThemeCard(theme: ThemePreference, selected: Boolean, enabled:
                 ) {
                     Icon(
                         painter = painterResource(StillIcons.Info),
-                        contentDescription = "About ${if (theme == ThemePreference.Halloween) "Halloween" else "Fall"} theme",
+                        contentDescription = "About ${info.name} theme",
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(20.dp),
                     )
@@ -351,6 +410,33 @@ private fun SpecialThemePreview(
         }
         return
     }
+    if (theme == ThemePreference.Winter) {
+        Box(modifier.clip(shape).background(Color(0xFFEDF2F7))) {
+            Canvas(Modifier.matchParentSize()) {
+                val drift = Path().apply {
+                    moveTo(0f, size.height)
+                    lineTo(0f, size.height * .82f)
+                    cubicTo(size.width * .3f, size.height * .7f, size.width * .62f, size.height * .9f, size.width, size.height * .68f)
+                    lineTo(size.width, size.height)
+                    close()
+                }
+                drawPath(drift, Color(0xFFDCE6EF))
+            }
+            Image(
+                painter = painterResource(R.drawable.ic_widget_winter_snowflakes),
+                contentDescription = null,
+                colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(Color(0xFF2F5D7C).copy(alpha = .55f)),
+                modifier = Modifier.align(Alignment.TopEnd).padding(end = 14.dp, top = 8.dp).size(84.dp),
+            )
+            Image(
+                painter = painterResource(R.drawable.ic_still_wordmark_winter),
+                contentDescription = null,
+                modifier = Modifier.align(Alignment.CenterStart).padding(start = StillSpacing.large)
+                    .width(100.dp).height(50.dp),
+            )
+        }
+        return
+    }
     Box(modifier.clip(shape).background(Color(0xFFFCF2E5))) {
         Image(
             painter = painterResource(R.drawable.ic_widget_fall_leaves),
@@ -372,18 +458,8 @@ private fun SpecialThemePreview(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SpecialThemeInfoSheet(theme: ThemePreference, onDismiss: () -> Unit) {
-    val isHalloween = theme == ThemePreference.Halloween
-    val features = if (isHalloween) listOf(
-        "Midnight plum, candlelight orange, and moonlit lavender throughout the app",
-        "Moonlit Today scene with a gentle glow",
-        "Halloween wordmark, mark, and launcher icon",
-        "Moon and bat artwork on Screen time and Dayline widgets",
-    ) else listOf(
-        "Warm autumn colors throughout the app",
-        "Falling leaves on Today",
-        "Fall wordmark and app icon",
-        "Autumn sprig on Screen time and Dayline widgets",
-    )
+    val info = specialThemeInfo(theme)
+    val features = info.features
     StillBottomSheet(onDismissRequest = onDismiss) {
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
@@ -393,12 +469,9 @@ private fun SpecialThemeInfoSheet(theme: ThemePreference, onDismiss: () -> Unit)
             SpecialThemePreview(theme, Modifier.fillMaxWidth().height(112.dp))
             Spacer(Modifier.height(StillSpacing.large))
             Column(verticalArrangement = Arrangement.spacedBy(StillSpacing.xSmall)) {
-                Text(if (isHalloween) "Halloween" else "Fall",
+                Text(info.name,
                     style = MaterialTheme.typography.headlineSmall)
-                Text(if (isHalloween) {
-                    if (SeasonalThemeAvailability.halloweenSelectable()) "Available October 15 – November 15"
-                    else "Coming on Oct 15"
-                } else "Available September 1 – November 30",
+                Text(if (SeasonalThemeAvailability.selectable(theme)) "Available ${info.dates}" else info.opening,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -531,6 +604,7 @@ private fun ThemeCard(
         ThemePreference.Plum -> "Plum"
         ThemePreference.Fall -> "Fall"
         ThemePreference.Halloween -> "Halloween"
+        ThemePreference.Winter -> "Winter"
     }
     val border = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
     val textColor = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
@@ -587,7 +661,7 @@ private fun ThemePreview(
         ThemePreference.LightBlue, ThemePreference.Sage, ThemePreference.Sand,
         ThemePreference.Midnight, ThemePreference.Lavender, ThemePreference.Rose, ThemePreference.Peach,
         ThemePreference.Mint, ThemePreference.Amber, ThemePreference.Plum,
-        ThemePreference.Fall, ThemePreference.Halloween -> simple!!.primaryContainer
+        ThemePreference.Fall, ThemePreference.Halloween, ThemePreference.Winter -> simple!!.primaryContainer
     }
     val ink = when (option) {
         ThemePreference.System, ThemePreference.Light -> light.onSurface
@@ -597,7 +671,7 @@ private fun ThemePreview(
         ThemePreference.LightBlue, ThemePreference.Sage, ThemePreference.Sand,
         ThemePreference.Midnight, ThemePreference.Lavender, ThemePreference.Rose, ThemePreference.Peach,
         ThemePreference.Mint, ThemePreference.Amber, ThemePreference.Plum,
-        ThemePreference.Fall, ThemePreference.Halloween -> simple!!.onPrimaryContainer
+        ThemePreference.Fall, ThemePreference.Halloween, ThemePreference.Winter -> simple!!.onPrimaryContainer
     }
     Canvas(modifier) {
         val corner = CornerRadius(12.dp.toPx())

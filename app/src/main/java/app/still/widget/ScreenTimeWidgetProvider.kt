@@ -102,6 +102,8 @@ class ScreenTimeWidgetProvider : AppWidgetProvider() {
                 setInt(R.id.widget_fall_leaves, "setColorFilter", palette.secondary)
                 setViewVisibility(R.id.widget_halloween_moon, if (settings.widgetShowThemeGraphics && !customThemeActive && settings.theme == ThemePreference.Halloween) View.VISIBLE else View.GONE)
                 setInt(R.id.widget_halloween_moon, "setColorFilter", palette.secondary)
+                setViewVisibility(R.id.widget_winter_snowflakes, if (settings.widgetShowThemeGraphics && !customThemeActive && settings.theme == ThemePreference.Winter) View.VISIBLE else View.GONE)
+                setInt(R.id.widget_winter_snowflakes, "setColorFilter", palette.secondary)
                 setInt(
                     R.id.widget_background,
                     "setImageAlpha",

@@ -94,6 +94,8 @@ fun TodayScreen(
             HalloweenTodayHeader(date, today.total.compactDuration())
         } else if (LocalThemePreference.current == ThemePreference.Fall) {
             FallTodayHeader(date, today.total.compactDuration())
+        } else if (LocalThemePreference.current == ThemePreference.Winter) {
+            WinterTodayHeader(date, today.total.compactDuration())
         } else {
             Text(
                 "Today · $date",
