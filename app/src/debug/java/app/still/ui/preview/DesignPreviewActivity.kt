@@ -131,7 +131,7 @@ private fun PreviewMainScaffold(screen: String) {
             "timeline" -> TimelineScreen(PreviewFixtures.today, modifier = Modifier.padding(padding))
             "apps" -> AppsScreen(PreviewFixtures.today, {}, modifier = Modifier.padding(padding))
             "statistics" -> PreviewStatistics(Modifier.padding(padding))
-            else -> TodayScreen(PreviewFixtures.dashboard, {}, {}, Modifier.padding(padding))
+            else -> TodayScreen(PreviewFixtures.dashboard, {}, {}, {}, Modifier.padding(padding))
         }
     }
 }

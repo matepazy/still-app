@@ -459,9 +459,25 @@ private fun MainNavigation(
                             selectedDateValue = dashboard.today.date.toString()
                             navController.navigate("app/$packageName")
                         },
+                        onYearReviewClick = { year -> navController.navigate(yearReviewRoute(year)) { launchSingleTop = true } },
                         modifier = Modifier.padding(padding),
                     )
                 }
+            }
+            composable(YearReviewRoute, arguments = listOf(androidx.navigation.navArgument("year") {
+                type = androidx.navigation.NavType.IntType
+            })) { entry ->
+                val year = entry.arguments?.getInt("year") ?: LocalDate.now().year
+                val yearReviewViewModel: app.still.ui.review.YearReviewViewModel = viewModel(
+                    factory = app.still.ui.review.YearReviewViewModel.Factory(
+                        (context.applicationContext as StillApplication).container.usageRepository,
+                        settings.appCategoryOverrides,
+                        year,
+                    ),
+                )
+                app.still.ui.review.YearReviewScreen(yearReviewViewModel, onClose = {
+                    if (!navController.popBackStack()) navController.navigate(TodayRoute)
+                })
             }
             composable(TimelineRoute) {
                 TopLevelDestinationScaffold(TimelineRoute, navigationBarState, navController, navigationIconMotion,

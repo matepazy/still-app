@@ -121,11 +121,11 @@ object PreviewFixtures {
 @Preview(showBackground = true, widthDp = 393, heightDp = 852)
 @Composable
 private fun TodayPreview() {
-    StillTheme(ThemePreference.Dark) { TodayScreen(PreviewFixtures.dashboard, {}, {}) }
+    StillTheme(ThemePreference.Dark) { TodayScreen(PreviewFixtures.dashboard, {}, {}, {}) }
 }
 
 @Preview(showBackground = true, widthDp = 393, heightDp = 852)
 @Composable
 private fun TodayLightPreview() {
-    StillTheme(ThemePreference.Light) { TodayScreen(PreviewFixtures.dashboard, {}, {}) }
+    StillTheme(ThemePreference.Light) { TodayScreen(PreviewFixtures.dashboard, {}, {}, {}) }
 }

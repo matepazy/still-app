@@ -26,6 +26,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import app.still.BuildConfig
+import app.still.domain.review.YearReviewAvailability
+import app.still.domain.review.YearReviewSchedule
+import app.still.ui.review.YearReviewTeaser
 import app.still.ui.components.DurationHeadline
 import app.still.ui.components.AdaptivePair
 import app.still.domain.model.DailyUsage
@@ -70,9 +74,11 @@ fun TodayScreen(
     dashboard: UsageDashboard,
     onDaylineClick: () -> Unit,
     onAppClick: (String) -> Unit,
+    onYearReviewClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val today = dashboard.today
+    val yearReview = YearReviewSchedule.availability(today.date, BuildConfig.SEASONAL_PREVIEW)
     val communityArtwork = app.still.ui.theme.LocalCommunityStyle.current?.image("today.background")
     Column(
         modifier
@@ -112,6 +118,11 @@ fun TodayScreen(
         }
         Spacer(Modifier.height(StillSpacing.large))
         Comparison(dashboard)
+
+        if (yearReview != YearReviewAvailability.Hidden) {
+            Spacer(Modifier.height(StillSpacing.xLarge))
+            YearReviewTeaser(yearReview, today.date, onYearReviewClick)
+        }
 
         Spacer(Modifier.height(40.dp))
         Text("Dayline", style = MaterialTheme.typography.titleSmall)
