@@ -27,7 +27,7 @@ android {
         minSdk = 28
         targetSdk = 37
         versionCode = 16
-        versionName = "1.6.0"
+        versionName = "1.6.1"
         testInstrumentationRunner = providers.gradleProperty("stillTestRunner")
             .getOrElse("androidx.test.runner.AndroidJUnitRunner")
         buildConfigField("boolean", "SEASONAL_PREVIEW", "false")
