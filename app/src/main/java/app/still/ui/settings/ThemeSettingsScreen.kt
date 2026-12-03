@@ -235,7 +235,7 @@ private fun ThemeSettingsContent(
     }
 }
 
-private val SpecialThemes = listOf(ThemePreference.Winter, ThemePreference.Halloween, ThemePreference.Fall)
+private val SpecialThemes = listOf(ThemePreference.Christmas, ThemePreference.Winter, ThemePreference.Halloween, ThemePreference.Fall)
 
 /** Selected first, then everything in season, then only the next edition to open. */
 private fun specialThemeOrder(selected: ThemePreference, date: LocalDate = LocalDate.now()): List<ThemePreference> {
@@ -274,6 +274,20 @@ private fun specialThemeInfo(theme: ThemePreference): SpecialThemeInfo = when (t
             "Moon and bat artwork on Screen time and Dayline widgets",
         ),
     )
+    ThemePreference.Christmas -> SpecialThemeInfo(
+        name = "Christmas",
+        dates = "December 18 – January 3",
+        opening = "Coming on Dec 18",
+        badgeContainer = Color(0xFF15301F),
+        badgeContent = Color(0xFFF3D592),
+        features = listOf(
+            "Evergreen night, candle gold, and cranberry throughout the app",
+            "A decorated tree with softly twinkling lights on Today",
+            "Christmas wordmark and launcher icon",
+            "Christmas tree artwork on Screen time and Dayline widgets",
+            "Continues as Winter from January 4 to the end of February",
+        ),
+    )
     ThemePreference.Winter -> SpecialThemeInfo(
         name = "Winter",
         dates = "December 1 – end of February",
@@ -290,9 +304,9 @@ private fun specialThemeInfo(theme: ThemePreference): SpecialThemeInfo = when (t
     else -> SpecialThemeInfo(
         name = "Fall",
         dates = "September 1 – November 30",
-        opening = "",
-        badgeContainer = Color.Unspecified,
-        badgeContent = Color.Unspecified,
+        opening = "Coming on Sep 1",
+        badgeContainer = Color(0xFF693A2A),
+        badgeContent = Color(0xFFFFE5C4),
         features = listOf(
             "Warm autumn colors throughout the app",
             "Falling leaves on Today",
@@ -403,6 +417,32 @@ private fun SpecialThemePreview(
             )
             Image(
                 painter = painterResource(R.drawable.ic_still_wordmark_halloween),
+                contentDescription = null,
+                modifier = Modifier.align(Alignment.CenterStart).padding(start = StillSpacing.large)
+                    .width(100.dp).height(50.dp),
+            )
+        }
+        return
+    }
+    if (theme == ThemePreference.Christmas) {
+        Box(modifier.clip(shape).background(Color(0xFF12291D))) {
+            Canvas(Modifier.matchParentSize()) {
+                val snow = Path().apply {
+                    moveTo(0f, size.height)
+                    lineTo(0f, size.height * .86f)
+                    cubicTo(size.width * .35f, size.height * .80f, size.width * .7f, size.height * .92f, size.width, size.height * .80f)
+                    lineTo(size.width, size.height)
+                    close()
+                }
+                drawPath(snow, Color(0xFF2A4335))
+            }
+            Image(
+                painter = painterResource(R.drawable.ic_christmas_tree),
+                contentDescription = null,
+                modifier = Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 2.dp).size(96.dp),
+            )
+            Image(
+                painter = painterResource(R.drawable.ic_still_wordmark_christmas),
                 contentDescription = null,
                 modifier = Modifier.align(Alignment.CenterStart).padding(start = StillSpacing.large)
                     .width(100.dp).height(50.dp),
@@ -605,6 +645,7 @@ private fun ThemeCard(
         ThemePreference.Fall -> "Fall"
         ThemePreference.Halloween -> "Halloween"
         ThemePreference.Winter -> "Winter"
+        ThemePreference.Christmas -> "Christmas"
     }
     val border = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
     val textColor = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
@@ -661,7 +702,7 @@ private fun ThemePreview(
         ThemePreference.LightBlue, ThemePreference.Sage, ThemePreference.Sand,
         ThemePreference.Midnight, ThemePreference.Lavender, ThemePreference.Rose, ThemePreference.Peach,
         ThemePreference.Mint, ThemePreference.Amber, ThemePreference.Plum,
-        ThemePreference.Fall, ThemePreference.Halloween, ThemePreference.Winter -> simple!!.primaryContainer
+        ThemePreference.Fall, ThemePreference.Halloween, ThemePreference.Winter, ThemePreference.Christmas -> simple!!.primaryContainer
     }
     val ink = when (option) {
         ThemePreference.System, ThemePreference.Light -> light.onSurface
@@ -671,7 +712,7 @@ private fun ThemePreview(
         ThemePreference.LightBlue, ThemePreference.Sage, ThemePreference.Sand,
         ThemePreference.Midnight, ThemePreference.Lavender, ThemePreference.Rose, ThemePreference.Peach,
         ThemePreference.Mint, ThemePreference.Amber, ThemePreference.Plum,
-        ThemePreference.Fall, ThemePreference.Halloween, ThemePreference.Winter -> simple!!.onPrimaryContainer
+        ThemePreference.Fall, ThemePreference.Halloween, ThemePreference.Winter, ThemePreference.Christmas -> simple!!.onPrimaryContainer
     }
     Canvas(modifier) {
         val corner = CornerRadius(12.dp.toPx())

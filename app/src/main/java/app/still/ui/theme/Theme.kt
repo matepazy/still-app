@@ -209,6 +209,36 @@ internal fun simpleThemeColors(preference: ThemePreference): ColorScheme? = when
         outline = Color(0xFF998A9C),
         outlineVariant = Color(0xFF4C4052),
     )
+    // Evergreen Night: pine-dark surfaces lit by candle gold, with cranberry kept to accents.
+    ThemePreference.Christmas -> StillDarkColors.copy(
+        primary = Color(0xFFE8B866),
+        onPrimary = Color(0xFF3A2806),
+        primaryContainer = Color(0xFF4A3615),
+        onPrimaryContainer = Color(0xFFFFE0A8),
+        inversePrimary = Color(0xFF7A5A1E),
+        secondary = Color(0xFFE58C8A),
+        onSecondary = Color(0xFF4A1416),
+        secondaryContainer = Color(0xFF5A2326),
+        onSecondaryContainer = Color(0xFFFFD9D7),
+        tertiary = Color(0xFFA9D3B4),
+        onTertiary = Color(0xFF163823),
+        tertiaryContainer = Color(0xFF2B4A36),
+        onTertiaryContainer = Color(0xFFCDEFD6),
+        surfaceTint = Color(0xFFE8B866),
+        background = Color(0xFF0F1A15),
+        onBackground = Color(0xFFF1EDE3),
+        surface = Color(0xFF0F1A15),
+        onSurface = Color(0xFFF1EDE3),
+        surfaceVariant = Color(0xFF22332A),
+        surfaceContainerLowest = Color(0xFF0B140F),
+        surfaceContainerLow = Color(0xFF15221B),
+        surfaceContainer = Color(0xFF1C2B23),
+        surfaceContainerHigh = Color(0xFF24352C),
+        surfaceContainerHighest = Color(0xFF2D3F35),
+        onSurfaceVariant = Color(0xFFBFC6BC),
+        outline = Color(0xFF8A978D),
+        outlineVariant = Color(0xFF33443A),
+    )
     // Snowlight: pale overcast surfaces with ink-blue actions and a dusk-lilac accent.
     ThemePreference.Winter -> StillLightColors.copy(
         primary = Color(0xFF2F5D7C),
@@ -573,7 +603,7 @@ fun StillTheme(
     val dark = when (themePreference) {
         ThemePreference.System, ThemePreference.Wallpaper -> systemDark
         ThemePreference.Light -> false
-        ThemePreference.Dark, ThemePreference.Black, ThemePreference.Midnight, ThemePreference.Plum, ThemePreference.Halloween -> true
+        ThemePreference.Dark, ThemePreference.Black, ThemePreference.Midnight, ThemePreference.Plum, ThemePreference.Halloween, ThemePreference.Christmas -> true
         ThemePreference.White, ThemePreference.LightBlue, ThemePreference.Sage, ThemePreference.Sand,
         ThemePreference.Lavender, ThemePreference.Rose, ThemePreference.Peach,
         ThemePreference.Mint, ThemePreference.Amber, ThemePreference.Fall, ThemePreference.Winter -> false

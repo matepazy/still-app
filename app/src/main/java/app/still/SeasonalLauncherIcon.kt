@@ -24,9 +24,10 @@ object SeasonalLauncherIcon {
             ThemePreference.Fall -> "FallLauncher"
             ThemePreference.Halloween -> "HalloweenLauncher"
             ThemePreference.Winter -> "WinterLauncher"
+            ThemePreference.Christmas -> "ChristmasLauncher"
             else -> "DefaultLauncher"
         }
-        val components = (listOf("DefaultLauncher", "FallLauncher", "HalloweenLauncher", "WinterLauncher") + CustomLauncherIcon.aliases)
+        val components = (listOf("DefaultLauncher", "FallLauncher", "HalloweenLauncher", "WinterLauncher", "ChristmasLauncher") + CustomLauncherIcon.aliases)
             .map { ComponentName(context.packageName, "$componentPackage.$it") }
         val active = ComponentName(context.packageName, "$componentPackage.$activeAlias")
         if (manager.getComponentEnabledSetting(active) != PackageManager.COMPONENT_ENABLED_STATE_ENABLED) {

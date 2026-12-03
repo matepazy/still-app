@@ -34,9 +34,16 @@ class SeasonalThemeAvailabilityTest {
         assertFalse(available(ThemePreference.Winter, 2028, 3, 1))
     }
 
+    @Test fun fallWindowIncludesBothBoundaries() {
+        assertFalse(available(ThemePreference.Fall, 2026, 8, 31))
+        assertTrue(available(ThemePreference.Fall, 2026, 9, 1))
+        assertTrue(available(ThemePreference.Fall, 2026, 11, 30))
+        assertFalse(available(ThemePreference.Fall, 2026, 12, 1))
+    }
+
     @Test fun ungatedThemesAreAlwaysAvailable() {
-        assertTrue(available(ThemePreference.Fall, 2026, 6, 1))
         assertTrue(available(ThemePreference.System, 2026, 6, 1))
+        assertTrue(available(ThemePreference.Sage, 2026, 6, 1))
     }
 
     @Test fun selectedEditionFallsBackOutsideItsWindowAndReturnsNextSeason() {
@@ -49,7 +56,30 @@ class SeasonalThemeAvailabilityTest {
             SeasonalThemeAvailability.activeTheme(ThemePreference.Winter, LocalDate.of(2027, 3, 1)))
         assertEquals(ThemePreference.Winter,
             SeasonalThemeAvailability.activeTheme(ThemePreference.Winter, LocalDate.of(2027, 12, 1)))
-        assertEquals(ThemePreference.Fall,
+        assertEquals(if (preview) ThemePreference.Fall else ThemePreference.System,
             SeasonalThemeAvailability.activeTheme(ThemePreference.Fall, LocalDate.of(2026, 12, 1)))
+        assertEquals(ThemePreference.Fall,
+            SeasonalThemeAvailability.activeTheme(ThemePreference.Fall, LocalDate.of(2027, 9, 1)))
+    }
+
+    @Test fun christmasWindowWrapsAcrossNewYear() {
+        assertFalse(available(ThemePreference.Christmas, 2026, 12, 17))
+        assertTrue(available(ThemePreference.Christmas, 2026, 12, 18))
+        assertTrue(available(ThemePreference.Christmas, 2026, 12, 31))
+        assertTrue(available(ThemePreference.Christmas, 2027, 1, 1))
+        assertTrue(available(ThemePreference.Christmas, 2027, 1, 3))
+        assertFalse(available(ThemePreference.Christmas, 2027, 1, 4))
+    }
+
+    @Test fun christmasFallsBackThroughWinterThenSystem() {
+        val preview = BuildConfig.SEASONAL_PREVIEW
+        fun active(month: Int, day: Int, year: Int = 2027) =
+            SeasonalThemeAvailability.activeTheme(ThemePreference.Christmas, LocalDate.of(year, month, day))
+        assertEquals(ThemePreference.Christmas, active(12, 25, 2026))
+        assertEquals(if (preview) ThemePreference.Christmas else ThemePreference.Winter, active(1, 4))
+        assertEquals(if (preview) ThemePreference.Christmas else ThemePreference.Winter, active(2, 28))
+        assertEquals(if (preview) ThemePreference.Christmas else ThemePreference.System, active(3, 1))
+        assertEquals(if (preview) ThemePreference.Christmas else ThemePreference.Winter, active(12, 1))
+        assertEquals(ThemePreference.Christmas, active(12, 18))
     }
 }

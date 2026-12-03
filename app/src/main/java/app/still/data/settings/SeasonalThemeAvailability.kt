@@ -18,10 +18,15 @@ data class SeasonalWindow(val start: MonthDay, val end: MonthDay) {
  */
 object SeasonalThemeAvailability {
     private val windows = mapOf(
+        ThemePreference.Fall to SeasonalWindow(MonthDay.of(9, 1), MonthDay.of(11, 30)),
         ThemePreference.Halloween to SeasonalWindow(MonthDay.of(10, 15), MonthDay.of(11, 15)),
         // February 29 is a valid MonthDay, so this ends on the last day of February every year.
         ThemePreference.Winter to SeasonalWindow(MonthDay.of(12, 1), MonthDay.of(2, 29)),
+        ThemePreference.Christmas to SeasonalWindow(MonthDay.of(12, 18), MonthDay.of(1, 3)),
     )
+
+    /** Where an edition goes when its window closes; each step is checked again in turn. */
+    private val fallbacks = mapOf(ThemePreference.Christmas to ThemePreference.Winter)
 
     fun window(theme: ThemePreference): SeasonalWindow? = windows[theme]
 
@@ -32,5 +37,6 @@ object SeasonalThemeAvailability {
         BuildConfig.SEASONAL_PREVIEW || available(theme, date)
 
     fun activeTheme(theme: ThemePreference, date: LocalDate = LocalDate.now()): ThemePreference =
-        if (selectable(theme, date)) theme else ThemePreference.System
+        if (selectable(theme, date)) theme
+        else fallbacks[theme]?.let { activeTheme(it, date) } ?: ThemePreference.System
 }
