@@ -121,7 +121,7 @@ fun TodayScreen(
 
         if (yearReview != YearReviewAvailability.Hidden) {
             Spacer(Modifier.height(StillSpacing.xLarge))
-            YearReviewTeaser(yearReview, today.date, onYearReviewClick)
+            YearReviewTeaser(yearReview, onYearReviewClick)
         }
 
         Spacer(Modifier.height(40.dp))
